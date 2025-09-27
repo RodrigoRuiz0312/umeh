@@ -1,0 +1,29 @@
+<div class="registro-container">
+  <h2>Registro de Insumos</h2>
+
+  <p-toast></p-toast>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-field">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Guantes" />
+      <div class="error" *ngIf="nombre?.touched && nombre?.invalid">
+        <small *ngIf="nombre?.errors?.['required']">El nombre es obligatorio.</small>
+        <small *ngIf="nombre?.errors?.['maxlength']">Máximo 100 caracteres.</small>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="cantidad">Cantidad</label>
+      <input id="cantidad" type="number" formControlName="cantidad" placeholder="Ej. 10" />
+      <div class="error" *ngIf="cantidad?.touched && cantidad?.invalid">
+        <small *ngIf="cantidad?.errors?.['required']">La cantidad es obligatoria.</small>
+        <small *ngIf="cantidad?.errors?.['min']">La cantidad no puede ser negativa.</small>
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="form.invalid || loading">
+      {{ loading ? 'Guardando...' : 'Registrar' }}
+    </button>
+  </form>
+</div>

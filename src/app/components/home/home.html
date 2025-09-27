@@ -1,0 +1,109 @@
+<div class="home-container">
+    <!-- Header -->
+    <header class="header-section">
+        <div class="header-content">
+            <div class="header-text">
+                <h1 class="main-title">
+                    <i class="icon-home"></i>
+                    Sistema de Control de Insumos
+                </h1>
+                <p class="subtitle">Unidad Médica de la Huasteca (UMEH)</p>
+            </div>
+            <div class="header-date">
+                <span class="date-label">Fecha:</span>
+                <span class="date-value">{{ currentDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="icon-box"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ dashboardStats.totalInsumos }}</h3>
+                    <p class="stat-label">Total Insumos</p>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="icon-alert"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ dashboardStats.insumosStockBajo }}</h3>
+                    <p class="stat-label">Stock Bajo</p>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="icon-medical"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ dashboardStats.materialesMedicos }}</h3>
+                    <p class="stat-label">Material Médico</p>
+                </div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="stat-icon">
+                    <i class="icon-calendar"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ dashboardStats.proximosVencimientos }}</h3>
+                    <p class="stat-label">Próximos a Vencer</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="actions-section">
+        <h2 class="section-title">Acciones Rápidas</h2>
+        <div class="actions-grid">
+            <button class="action-card" routerLink="/insumos/registro">
+                <div class="action-icon primary-bg">
+                    <i class="icon-plus"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Registrar Insumo</h3>
+                    <p>Agregar nuevos insumos al inventario</p>
+                </div>
+            </button>
+
+            <button class="action-card" routerLink="/inventario">
+                <div class="action-icon success-bg">
+                    <i class="icon-list"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Consultar Inventario</h3>
+                    <p>Ver estado actual del inventario</p>
+                </div>
+            </button>
+
+            <button class="action-card" routerLink="/pacientes">
+                <div class="action-icon info-bg">
+                    <i class="icon-users"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Gestión Pacientes</h3>
+                    <p>Administrar información de pacientes</p>
+                </div>
+            </button>
+
+            <button class="action-card" routerLink="/reportes">
+                <div class="action-icon warning-bg">
+                    <i class="icon-chart"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Generar Reportes</h3>
+                    <p>Crear reportes y estadísticas</p>
+                </div>
+            </button>
+        </div>
+    </section>
+</div>

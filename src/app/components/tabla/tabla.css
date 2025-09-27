@@ -1,0 +1,172 @@
+.tabla-container {
+  padding: 20px;
+    height: 100%; /* aprovechar el alto disponible del contenedor padre */
+    display: flex;
+    flex-direction: column;
+}
+
+ /* El área desplazable donde va la tabla */
+ .table-scroll {
+  flex: 1 1 auto;       /* ocupa el espacio restante disponible */
+  overflow: auto;       /* scroll interno vertical/horizontal cuando sea necesario */
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--table-bg);
+  color: var(--table-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  
+}
+
+.table th,
+.table td {
+  padding: 10px;
+  border: 1px solid var(--table-border);
+  text-align: center;
+}
+
+.table th {
+  background-color: var(--table-header-bg);
+  color: var(--table-header-text);
+}
+
+.error {
+  color: red;
+  margin-top: 10px;
+}
+
+.table td:hover {
+  background-color: var(--table-bg);
+}
+
+/* Botones de acción en la tabla */
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  transition: transform 0.05s ease, background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  margin-right: 4px; /* espacio pequeño entre botones */
+}
+
+.btn:last-child {
+  margin-right: 0;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-edit {
+  background: var(--primary, #2563eb);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.btn-edit:hover {
+  background: color-mix(in oklab, var(--primary, #2563eb) 90%, #000);
+}
+.btn-edit::before {
+  content: '✏️';
+  margin-right: 6px;
+}
+
+.btn-delete {
+  background: var(--danger, #dc2626);
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+}
+.btn-delete:hover {
+  background: color-mix(in oklab, var(--danger, #dc2626) 90%, #000);
+}
+.btn-delete::before {
+  content: '🗑️';
+  margin-right: 6px;
+}
+
+/* Accesibilidad: estado deshabilitado */
+.btn[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Columna de acciones ajustada al contenido */
+.table th.actions,
+.table td.actions {
+  width: 1%;               /* fuerza a encoger al mínimo necesario */
+  white-space: nowrap;     /* evita salto de línea entre botones */
+}
+
+.table td.actions {
+  padding-left: 10px;       /* reduce espacio a la izquierda */
+  padding-right: 10px;      /* reduce espacio a la derecha */
+}
+
+/* Botones dentro de la columna de acciones: compactos */
+.table td.actions .btn {
+  padding: 6px 10px;       /* un poco más pequeños para caber mejor */
+}
+
+ /* Input con icono dentro */
+ .input-with-icon {
+  position: relative;
+}
+
+.input-with-icon i {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground, #6b7280);
+  font-size: 14px;
+  pointer-events: none; /* permite clickear dentro del input sin obstrucción */
+}
+
+.input-with-icon input {
+  padding-left: 30px; /* ajusta el padding para evitar que el texto se superponga con el icono */
+}
+
+/* Modal básico */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: var(--card, #fff);
+  color: var(--foreground, #111827);
+  width: min(480px, 92vw);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+.modal-header, .modal-footer {
+  padding: 12px 16px;
+  background: var(--muted, #f3f4f6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modal-body {
+  padding: 16px;
+}
+
+.modal-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}

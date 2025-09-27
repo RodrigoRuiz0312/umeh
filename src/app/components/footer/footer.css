@@ -1,0 +1,29 @@
+:root {
+    --footer-bg: #ffffff;   /* fondo en tema claro */
+    --footer-text: #000000; /* texto en tema claro */
+  }
+  
+  body.dark {
+    --footer-bg: #1e293b;   /* fondo en tema oscuro */
+    --footer-text: #ffffff; /* texto en tema oscuro */
+  }
+  
+  .footer1 {
+    position: fixed;      /* se queda fijo */
+    bottom: 0;            /* pegado abajo */
+    left: 0;
+    width: 100%;          /* todo el ancho */
+    background: var(--footer-bg);
+    z-index: 999;
+  }
+  
+  .app-footer {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--footer-text);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
