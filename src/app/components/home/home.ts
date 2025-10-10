@@ -1,5 +1,5 @@
 // home.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -19,6 +19,15 @@ interface InsumoAlerta {
   categoria: string;
 }
 
+interface InventoryOption {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  route: string;
+  color: string;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -28,7 +37,37 @@ interface InsumoAlerta {
 })
 export class HomeComponent implements OnInit {
   currentDate = new Date();
-  
+  showInventoryModal = false;
+
+  inventoryOptions: InventoryOption[] = [
+    {
+      id: 'medicamentos',
+      title: 'Medicamentos',
+      description: 'Ver inventario completo de medicamentos',
+      icon: 'fa-pills',
+      route: '/inventario/medicamentos',
+      color: 'primary'
+    },
+    {
+      id: 'triage',
+      title: 'Material de Triage',
+      description: 'Ver material médico para clasificación',
+      icon: 'fa-kit-medical',
+      route: '/inventario/triage',
+      color: 'success'
+    }
+  ];
+
+  onClose(): void {
+    this.showInventoryModal = false;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.showInventoryModal = false;
+    }
+  }
+
   dashboardStats: DashboardStats = {
     totalInsumos: 0,
     insumosStockBajo: 0,
@@ -38,7 +77,7 @@ export class HomeComponent implements OnInit {
 
   alertasInsumos: InsumoAlerta[] = [];
 
-  constructor() {}
+  constructor() { }
 
   ngOnInit(): void {
     this.loadDashboardData();
@@ -83,6 +122,14 @@ export class HomeComponent implements OnInit {
         categoria: 'Insumos'
       }
     ];
+  }
+
+  openInventoryModal(): void {
+    this.showInventoryModal = true;
+  }
+
+  closeInventoryModal(): void {
+    this.showInventoryModal = false;
   }
 
   getAlertClass(alerta: InsumoAlerta): string {

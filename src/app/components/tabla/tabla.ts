@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Insumo } from '../../modelos/insumo';
+import { Medicamento } from '../../modelos/medicamento';
 import { InsumoService } from '../../services/insumos';
 import { CommonModule } from '@angular/common';
 import { ToastModule } from 'primeng/toast';
@@ -16,31 +16,31 @@ import { FormsModule } from '@angular/forms';
   providers: [MessageService] // necesario para el toast
 })
 export class Tabla implements OnInit {
-  insumos: Insumo[] = [];
-  insumosView: Insumo[] = [];
+  medicamentos: Medicamento[] = [];
+  medicamentosView: Medicamento[] = [];
   error: string | null = null;
   loading = true;
   // búsqueda y ordenamiento
   searchTerm = '';
-  sortColumn: 'nombre' | 'cantidad' | 'costo' = 'nombre';
+  sortColumn: 'nombre' | 'cantidad' | 'costo' | 'metodo_aplicacion' = 'nombre';
   sortDirection: 'asc' | 'desc' = 'asc';
   // estado del modal de edición
   modalOpen = false;
-  selectedInsumo: Insumo | null = null;
+  selectedMedicamento: Medicamento | null = null;
   editedCantidad: number | null = null;
 
   constructor(private insumosService: InsumoService,
-              private messageService: MessageService) {}
+    private messageService: MessageService) { }
 
   ngOnInit(): void {
     console.log(" Cargando insumos desde la base de datos...");
     this.insumosService.getInsumos().subscribe({
       next: (data) => {
         console.log("✅ Datos recibidos:", data);
-        // Asegurar que costo sea numérico y por defecto 0
-        this.insumos = (data || []).map(d => ({
+        this.medicamentos = (data || []).map(d => ({
           ...d,
-          costo: Number((d as any)?.costo ?? 0)
+          costo: Number(d.costo ?? 0),
+          metodo_aplicacion: d.metodo_aplicacion || []
         }));
         this.applyFilters();
         this.loading = false;
@@ -66,13 +66,9 @@ export class Tabla implements OnInit {
       error: (err) => {
         console.error("❌ Error al cargar insumos:", err.message);
         this.error = "No se pudo cargar la lista de insumos.";
-        // Mantener los skeletons visibles cuando hay error
-        // this.loading permanece en true para que el template siga mostrando <p-skeleton>
-        
-        // Mostrar Toast de error
-        this.messageService.add({ 
-          severity: 'error', 
-          summary: 'Error', 
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
           detail: this.error,
           sticky: true
         });
@@ -84,7 +80,7 @@ export class Tabla implements OnInit {
     this.applyFilters();
   }
 
-  toggleSort(column: 'nombre' | 'cantidad' | 'costo') {
+  toggleSort(column: 'nombre' | 'cantidad' | 'costo' | 'metodo_aplicacion') {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
@@ -96,12 +92,13 @@ export class Tabla implements OnInit {
 
   private applyFilters() {
     const term = this.searchTerm.trim().toLowerCase();
-    let data = [...this.insumos];
+    let data = [...this.medicamentos];
     if (term) {
       data = data.filter(i =>
         i.nombre.toLowerCase().includes(term) ||
         String(i.cantidad).includes(term) ||
-        String(i.costo ?? 0).includes(term)
+        String(i.costo ?? 0).includes(term) ||
+        (i.metodo_aplicacion || []).join(', ').toLowerCase().includes(term)
       );
     }
 
@@ -111,44 +108,46 @@ export class Tabla implements OnInit {
         comp = a.nombre.localeCompare(b.nombre);
       } else if (this.sortColumn === 'cantidad') {
         comp = (a.cantidad ?? 0) - (b.cantidad ?? 0);
-      } else {
+      } else if (this.sortColumn === 'costo') {
         comp = (a.costo ?? 0) - (b.costo ?? 0);
+      } else {
+        comp = (a.metodo_aplicacion || []).join(', ').localeCompare((b.metodo_aplicacion || []).join(', '));
       }
       return this.sortDirection === 'asc' ? comp : -comp;
     });
 
-    this.insumosView = data;
+    this.medicamentosView = data;
   }
 
-  openEdit(insumo: Insumo) {
-    this.selectedInsumo = insumo;
-    this.editedCantidad = insumo.cantidad;
+  openEdit(medicamento: Medicamento) {
+    this.selectedMedicamento = medicamento;
+    this.editedCantidad = medicamento.cantidad;
     this.modalOpen = true;
   }
 
   closeEdit() {
     this.modalOpen = false;
-    this.selectedInsumo = null;
+    this.selectedMedicamento = null;
     this.editedCantidad = null;
   }
 
   saveEdit() {
-    if (!this.selectedInsumo) return;
+    if (!this.selectedMedicamento) return;
     const cantidad = Number(this.editedCantidad);
     if (Number.isNaN(cantidad)) {
       this.messageService.add({ severity: 'warn', summary: 'Dato inválido', detail: 'La cantidad debe ser numérica.' });
       return;
     }
-    if (cantidad === this.selectedInsumo.cantidad) {
+    if (cantidad === this.selectedMedicamento.cantidad) {
       this.messageService.add({ severity: 'info', summary: 'Sin cambios', detail: 'No se realizaron modificaciones.' });
       this.closeEdit();
       return;
     }
 
-    this.insumosService.updateInsumo(this.selectedInsumo.id, { cantidad }).subscribe({
+    this.insumosService.updateInsumo(this.selectedMedicamento.id, { cantidad }).subscribe({
       next: (actualizado) => {
-        const idx = this.insumos.findIndex(i => i.id === actualizado.id);
-        if (idx !== -1) this.insumos[idx] = { ...this.insumos[idx], ...actualizado };
+        const idx = this.medicamentos.findIndex(i => i.id === actualizado.id);
+        if (idx !== -1) this.medicamentos[idx] = { ...this.medicamentos[idx], ...actualizado };
         this.applyFilters();
         this.messageService.add({ severity: 'success', summary: 'Actualizado', detail: `Stock actualizado.` });
         this.closeEdit();
@@ -159,15 +158,15 @@ export class Tabla implements OnInit {
     });
   }
 
-  eliminar(insumo: Insumo) {
-    const ok = window.confirm(`¿Seguro que deseas eliminar el insumo ${insumo.nombre} (ID ${insumo.id})?`);
+  eliminar(medicamento: Medicamento) {
+    const ok = window.confirm(`¿Seguro que deseas eliminar el insumo ${medicamento.nombre} (ID ${medicamento.id})?`);
     if (!ok) return;
 
-    this.insumosService.deleteInsumo(insumo.id).subscribe({
+    this.insumosService.deleteInsumo(medicamento.id).subscribe({
       next: () => {
-        this.insumos = this.insumos.filter(i => i.id !== insumo.id);
+        this.medicamentos = this.medicamentos.filter(i => i.id !== medicamento.id);
         this.applyFilters();
-        this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: `Insumo ${insumo.id} eliminado.` });
+        this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: `Insumo ${medicamento.id} eliminado.` });
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Error al eliminar', detail: err.message || 'Ocurrió un error.' });

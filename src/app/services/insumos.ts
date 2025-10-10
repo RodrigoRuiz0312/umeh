@@ -1,32 +1,57 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
-import { Insumo } from '../modelos/insumo';
+import { Medicamento } from '../modelos/medicamento';
 import { Triage } from '../modelos/triage';
+import { Procedimiento } from '../modelos/procedimiento';
+import { environment } from '../../environments/environment';
+
+export interface NuevoMedicamento {
+  tipo: 'medicamento';
+  nombre: string;
+  cantidad: number;
+  unidad?: string | null;
+  costo_unitario?: number | null;
+  metodo_aplicacion: number[];
+}
+
+export interface NuevoMaterial {
+  tipo: 'material';
+  nombre: string;
+  cantidad: number;
+  unidad?: string | null;
+  costo_unitario?: number | null;
+}
+
+export type NuevoInsumo = NuevoMedicamento | NuevoMaterial;
 
 @Injectable({
   providedIn: 'root'
 })
 export class InsumoService {
-  private baseUrl = 'http://localhost:4000/api';
+  private baseUrl = environment.apiUrl;
   private medicamentosURL = `${this.baseUrl}/medicamentos`;
   private triageURL = `${this.baseUrl}/triage`;
+  private procedimientoURL = `${this.baseUrl}/procedimientos`;
   
-  private insumosCache: Insumo[] | null = null;
+  private medicamentosCache: Medicamento[] | null = null;
   private triageCache: Triage[] | null = null;
+  private procedimientoCache: Procedimiento[] | null = null;
 
   constructor(private http: HttpClient) { }
 
-  // Obtener todos los medicamentos
-  getInsumos(): Observable<Insumo[]> {
-    if (this.insumosCache) {
+  // "********************************************************************************************************"
+  // "* METODOS MEDICAMENTOS *
+  // "********************************************************************************************************"
+  getInsumos(): Observable<Medicamento[]> {
+    if (this.medicamentosCache) {
     
-      return of(this.insumosCache);
+      return of(this.medicamentosCache);
     }
 
-    return this.http.get<Insumo[]>(this.medicamentosURL).pipe(
-      tap(data => this.insumosCache = data),
+    return this.http.get<Medicamento[]>(this.medicamentosURL).pipe(
+      tap(data => this.medicamentosCache = data),
       catchError((error) => {
         console.error("❌ Error en la llamada HTTP:", error.message || error);
         return throwError(() => new Error('No se pudo obtener la lista de insumos'));
@@ -69,34 +94,35 @@ export class InsumoService {
         }
       }),
       catchError((error) => {
-        console.error(' Error al actualizar triage:', error);
         return throwError(() => new Error('Error al actualizar triage: ' + (error.error?.message || error.message)));
       })
     );
   }
 
-  // Agregar un nuevo medicamento
-  addInsumo(insumo: Omit<Insumo, 'id'>): Observable<Insumo> {
-    console.log(" Enviando insumo al servidor:", insumo);
-    return this.http.post<Insumo>(this.medicamentosURL, insumo).pipe(
-      tap(newInsumo => {
-        // Actualiza la cache si ya estaba cargada
-        if (this.insumosCache) {
-          this.insumosCache.push(newInsumo);
+  // Agregar un nuevo insumo con tipado estricto por discriminante
+  addInsumo(insumo: NuevoMedicamento): Observable<Medicamento>;
+  addInsumo(insumo: NuevoMaterial): Observable<Triage>;
+  addInsumo(insumo: NuevoInsumo): Observable<Medicamento | Triage> {
+    // Soporta payloads sin 'tipo' explícito (fallback por presencia de metodo_aplicacion)
+    const isMedicamento = (insumo as any)?.tipo === 'medicamento' || Array.isArray((insumo as any)?.metodo_aplicacion);
+    const url = isMedicamento ? this.medicamentosURL : this.triageURL;
+
+    return this.http.post<Medicamento | Triage>(url, insumo).pipe(
+      tap((nuevo) => {
+        // Sólo actualizamos la cache de medicamentos cuando se agrega un medicamento
+        if (isMedicamento && this.medicamentosCache) {
+          this.medicamentosCache.push(nuevo as Medicamento);
         }
       }),
-      catchError((error) => {
-        console.error(" Error completo al agregar insumo:", error);
-        console.error("Status:", error.status);
-        console.error("Error message:", error.message);
-        console.error("Error response:", error.error);
+      catchError((error: HttpErrorResponse) => {
+        console.error(' Error al agregar insumo:', error);
         return throwError(() => new Error('No se pudo agregar el insumo: ' + (error.error?.message || error.message)));
       })
     );
   }
 
   // Actualizar un medicamento parcialmente por ID (nombre y/o cantidad)
-  updateInsumo(id: number, payload: Partial<Pick<Insumo, 'nombre' | 'cantidad'>>): Observable<Insumo> {
+  updateInsumo(id: number, payload: Partial<Pick<Medicamento, 'nombre' | 'cantidad'>>): Observable<Medicamento> {
     if (!id) {
       return throwError(() => new Error('ID es requerido'));
     }
@@ -104,12 +130,12 @@ export class InsumoService {
       return throwError(() => new Error('Debe proporcionar al menos un campo a actualizar (nombre o cantidad)'));
     }
 
-    return this.http.put<Insumo>(`${this.medicamentosURL}/${id}`, payload).pipe(
+    return this.http.put<Medicamento>(`${this.medicamentosURL}/${id}`, payload).pipe(
       tap((updated) => {
-        if (this.insumosCache) {
-          const idx = this.insumosCache.findIndex(i => i.id === updated.id);
+        if (this.medicamentosCache) {
+          const idx = this.medicamentosCache.findIndex(i => i.id === updated.id);
           if (idx !== -1) {
-            this.insumosCache[idx] = { ...this.insumosCache[idx], ...updated };
+            this.medicamentosCache[idx] = { ...this.medicamentosCache[idx], ...updated };
           }
         }
       }),
@@ -121,18 +147,18 @@ export class InsumoService {
   }
 
   // Eliminar un medicamento por ID
-  deleteInsumo(id: number): Observable<{ message: string; insumo: Insumo } | Insumo> {
+  deleteInsumo(id: number): Observable<{ message: string; medicamento: Medicamento } | Medicamento> {
     if (!id) {
       return throwError(() => new Error('ID es requerido'));
     }
 
-    return this.http.delete<{ message: string; insumo: Insumo } | Insumo>(`${this.medicamentosURL}/${id}`).pipe(
+    return this.http.delete<{ message: string; medicamento: Medicamento } | Medicamento>(`${this.medicamentosURL}/${id}`).pipe(
       tap((res: any) => {
-        const deleted: Insumo | undefined = res?.insumo ?? res;
-        if (this.insumosCache && deleted) {
-          this.insumosCache = this.insumosCache.filter(i => i.id !== (deleted.id ?? id));
-        } else if (this.insumosCache) {
-          this.insumosCache = this.insumosCache.filter(i => i.id !== id);
+        const deleted: Medicamento | undefined = res?.insumo ?? res;
+        if (this.medicamentosCache && deleted) {
+          this.medicamentosCache = this.medicamentosCache.filter(i => i.id !== (deleted.id ?? id));
+        } else if (this.medicamentosCache) {
+          this.medicamentosCache = this.medicamentosCache.filter(i => i.id !== id);
         }
       }),
       catchError((error) => {
@@ -142,8 +168,12 @@ export class InsumoService {
     );
   }
 
+  crearProcedimiento(data: any): Observable<any>{
+    return this.http.post(this.procedimientoURL, data);
+  }
+
   // Método opcional para invalidar la cache
   clearCache() {
-    this.insumosCache = null;
+    this.medicamentosCache = null;
   }
 }

@@ -34,7 +34,6 @@ export class Sidebar {
   }
 
   toggleInventario() {
-    // Evitar abrir submenu si está colapsado; primero expandimos
     if (this.isCollapsed) {
       this.isCollapsed = false;
     }

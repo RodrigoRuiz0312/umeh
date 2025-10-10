@@ -1,18 +1,18 @@
 :root {
-    --footer-bg: #ffffff;   /* fondo en tema claro */
-    --footer-text: #000000; /* texto en tema claro */
+    --footer-bg: #ffffff;
+    --footer-text: #000000;
   }
   
   body.dark {
-    --footer-bg: #1e293b;   /* fondo en tema oscuro */
-    --footer-text: #ffffff; /* texto en tema oscuro */
+    --footer-bg: #1e293b;
+    --footer-text: #ffffff;
   }
   
   .footer1 {
-    position: fixed;      /* se queda fijo */
-    bottom: 0;            /* pegado abajo */
+    position: fixed;
+    bottom: 0;
     left: 0;
-    width: 100%;          /* todo el ancho */
+    width: 100%;
     background: var(--footer-bg);
     z-index: 999;
   }

@@ -28,14 +28,18 @@
           <i class="fas fa-briefcase-medical"></i>
           <span>Material TRIAGE</span>
         </div>
+        <div class="submenu-item" routerLink="/inventario/procedimiento">
+          <i class="fas fa-briefcase-medical"></i>
+          <span>Procedimientos</span>
+        </div>
       </div>
       <div class="menu-item"><i class="fas fa-chart-line"></i><span>Reporte</span></div>
     </div>
   </div>
+  
 
   <div class="bottom">
     <div class="menu-item"><i class="fas fa-sign-out-alt"></i><span>Cerrar sesión</span></div>
-
     <!-- Toggle tema -->
     <div class="toggle-theme">
       <i class="fas" [ngClass]="isDark ? 'fa-sun' : 'fa-moon'"></i>

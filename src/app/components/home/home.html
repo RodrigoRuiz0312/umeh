@@ -1,11 +1,43 @@
 <div class="home-container">
+    
+    <div *ngIf="showInventoryModal" class="modal-backdrop" (click)="onBackdropClick($event)">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    Seleccionar Inventario
+                </h3>
+                <button class="close-button" (click)="onClose()">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="inventory-grid">
+                    <a *ngFor="let option of inventoryOptions" [routerLink]="option.route" (click)="onClose()"
+                        class="inventory-option" [class]="option.color + '-border'">
+                        <div class="option-icon" [class]="option.color + '-bg'">
+                            <i class="fa-solid" [class]="option.icon"></i>
+                        </div>
+                        <div class="option-content">
+                            <h3>{{ option.title }}</h3>
+                            <p>{{ option.description }}</p>
+                        </div>
+                        <div class="option-arrow">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Header -->
     <header class="header-section">
         <div class="header-content">
             <div class="header-text">
                 <h1 class="main-title">
-                    <i class="icon-home"></i>
-                    Sistema de Control de Insumos
+                    <i class="fa-solid fa-shield-heart"></i>
+                    Sistema de Gestión Médica
                 </h1>
                 <p class="subtitle">Unidad Médica de la Huasteca (UMEH)</p>
             </div>
@@ -19,7 +51,7 @@
     <!-- Stats Cards -->
     <section class="stats-section">
         <div class="stats-grid">
-            <div class="stat-card primary">
+            <div class="stat-card">
                 <div class="stat-icon">
                     <i class="icon-box"></i>
                 </div>
@@ -48,16 +80,6 @@
                     <p class="stat-label">Material Médico</p>
                 </div>
             </div>
-
-            <div class="stat-card danger">
-                <div class="stat-icon">
-                    <i class="icon-calendar"></i>
-                </div>
-                <div class="stat-content">
-                    <h3 class="stat-number">{{ dashboardStats.proximosVencimientos }}</h3>
-                    <p class="stat-label">Próximos a Vencer</p>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -65,8 +87,8 @@
     <section class="actions-section">
         <h2 class="section-title">Acciones Rápidas</h2>
         <div class="actions-grid">
-            <button class="action-card" routerLink="/insumos/registro">
-                <div class="action-icon primary-bg">
+            <button class="action-card" routerLink="/registro">
+                <div class="action-icon">
                     <i class="icon-plus"></i>
                 </div>
                 <div class="action-content">
@@ -75,8 +97,8 @@
                 </div>
             </button>
 
-            <button class="action-card" routerLink="/inventario">
-                <div class="action-icon success-bg">
+            <button class="action-card" (click)="openInventoryModal()">
+                <div class="action-icon">
                     <i class="icon-list"></i>
                 </div>
                 <div class="action-content">
@@ -86,7 +108,7 @@
             </button>
 
             <button class="action-card" routerLink="/pacientes">
-                <div class="action-icon info-bg">
+                <div class="action-icon">
                     <i class="icon-users"></i>
                 </div>
                 <div class="action-content">
@@ -96,7 +118,7 @@
             </button>
 
             <button class="action-card" routerLink="/reportes">
-                <div class="action-icon warning-bg">
+                <div class="action-icon">
                     <i class="icon-chart"></i>
                 </div>
                 <div class="action-content">
