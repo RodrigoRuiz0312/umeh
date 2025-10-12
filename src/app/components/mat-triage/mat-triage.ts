@@ -28,6 +28,7 @@ export class MatTriage implements OnInit {
   modalOpen = false;
   selectedTriage: Triage | null = null;
   editedCantidad: number | null = null;
+  loadingRows = Array.from({ length: 14 });
 
   constructor(private insumosService: InsumoService,
     private messageService: MessageService) { }
@@ -65,11 +66,7 @@ export class MatTriage implements OnInit {
       },
       error: (err) => {
         console.error("❌ Error al cargar insumos:", err.message);
-        this.error = "No se pudo cargar la lista de insumos.";
-        // Mantener los skeletons visibles cuando hay error
-        // this.loading permanece en true para que el template siga mostrando <p-skeleton>
-
-        // Mostrar Toast de error
+        this.error = "No se cargo el material.";
         this.messageService.add({
           severity: 'error',
           summary: 'Error',

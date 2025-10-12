@@ -102,9 +102,6 @@
           <label>Descripción <span class="requerido">*</span></label>
           <input type="text" formControlName="descripcion" placeholder="Describe el procedimiento" />
         </div>
-        <div class="error" *ngIf="procGroup.get('descripcion')?.touched && procGroup.get('descripcion')?.invalid">
-          <small>La descripción es obligatoria.</small>
-        </div>
         <div class="form-field">
           <label>Notas adicionales</label>
           <input type="text" formControlName="observaciones" placeholder="Notas adicionales" />

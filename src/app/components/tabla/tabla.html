@@ -6,7 +6,7 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearchTermChange()"
         placeholder="Buscar por nombre o cantidad..."
-        style="width:100%; padding:8px 8px 8px 32px; border-radius:8px; border:1px solid var(--input-border, #d1d5db);" />
+        style="width:100%; padding:8px 8px 8px 32px; border-radius:8px; border:1px solid var(--input-border);" />
     </div>
   </div>
 
@@ -39,7 +39,7 @@
       </thead>
       <tbody>
         <ng-container *ngIf="loading; else dataRows">
-          <tr *ngFor="let i of [1,2,3,4]">
+          <tr *ngFor="let _ of loadingRows">
             <td><p-skeleton></p-skeleton></td>
             <td><p-skeleton></p-skeleton></td>
             <td><p-skeleton></p-skeleton></td>
@@ -109,12 +109,12 @@
     <div class="modal" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <h3 style="margin:0">Editar stock</h3>
-        <button class="modal-close" (click)="closeEdit()" aria-label="Cerrar">×</button>
+        <button class="modal-close" (click)="closeEdit()">&times;</button>
       </div>
       <div class="modal-body">
         <label>Cantidad</label>
         <input type="number" [(ngModel)]="editedCantidad"
-          style="width:100%; padding:8px; border:1px solid var(--input-border, #d1d5db); border-radius:8px;" />
+          style="width:100%; padding:8px; border:1px solid var(--input-border); border-radius:8px;" />
       </div>
       <div class="modal-footer">
         <button class="btn" (click)="closeEdit()">Cancelar</button>

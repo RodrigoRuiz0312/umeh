@@ -20,10 +20,8 @@ export class Tema {
   setTheme(theme: 'light' | 'dark') {
     this.theme.set(theme);
     
-    // Toggle dark class on document element
     if (theme === 'dark') {
       this.document.documentElement.classList.add('p-dark');
-      // Alinear con styles.css que usa body.dark para variables CSS
       this.document.body.classList.add('dark');
     } else {
       this.document.documentElement.classList.remove('p-dark');

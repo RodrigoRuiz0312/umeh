@@ -4,7 +4,7 @@
       <div style="flex: 1 1 auto;"></div>
       <div class="input-with-icon" style="flex:0 0 320px; max-width: 50%;">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearchTermChange()" placeholder="Buscar por material, cantidad o unidad..." style="width:100%; padding:8px 8px 8px 32px; border-radius:8px; border:1px solid var(--input-border, #d1d5db);"/>
+        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearchTermChange()" placeholder="Buscar por material, cantidad o unidad..." style="width:100%; padding:8px 8px 8px 32px; border-radius:8px; border:1px solid var(--input-border);"/>
       </div>
     </div>
   
@@ -31,7 +31,7 @@
         </thead>
         <tbody>
           <ng-container *ngIf="loading; else dataRows">
-            <tr *ngFor="let i of [1,2,3,4,5]">
+            <tr *ngFor="let _ of loadingRows">
               <td><p-skeleton></p-skeleton></td>
               <td><p-skeleton></p-skeleton></td>
               <td><p-skeleton></p-skeleton></td>

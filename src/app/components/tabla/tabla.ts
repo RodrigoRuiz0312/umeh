@@ -28,6 +28,7 @@ export class Tabla implements OnInit {
   modalOpen = false;
   selectedMedicamento: Medicamento | null = null;
   editedCantidad: number | null = null;
+  loadingRows = Array.from({ length: 14 });
 
   constructor(private insumosService: InsumoService,
     private messageService: MessageService) { }
@@ -65,7 +66,7 @@ export class Tabla implements OnInit {
       },
       error: (err) => {
         console.error("❌ Error al cargar insumos:", err.message);
-        this.error = "No se pudo cargar la lista de insumos.";
+        this.error = "No se cargaron los medicamentos.";
         this.messageService.add({
           severity: 'error',
           summary: 'Error',

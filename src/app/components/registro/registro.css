@@ -4,19 +4,20 @@
   padding: 20px;
   background: var(--card-bg, #ffffff);
   color: var(--card-text, #111827);
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   height: 95%;
   display: flex;
   flex-direction: column;
+  overflow: auto;
 }
 
 .registro-container h2 {
   margin: 0 0 16px 0;
   font-size: 1.9rem;
-  color: var(--heading-text, #0f172a);
+  color: var(--heading-text);
 }
 
 .registro-container form {
@@ -40,7 +41,7 @@
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
-  color: var(--label-text, #374151);
+  color: var(--label-text);
 }
 
 .form-field input[type="text"],
@@ -48,10 +49,10 @@
 .form-field select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--input-border, #d1d5db);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
-  background: var(--input-bg, #ffffff);
-  color: var(--input-text, #111827);
+  background: var(--input-bg);
+  color: var(--input-text);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
@@ -60,38 +61,24 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid var(--input-border, #d1d5db);
+  border: 1px solid var(--input-border);
   border-radius: 8px;
-  background: var(--input-bg, #ffffff);
-  color: var(--input-text, #111827);
+  background: var(--input-bg);
+  color: var(--input-text);
   outline: none;
   resize: vertical;
 }
 
 .form-field input[type="text"]::placeholder,
 .form-field input[type="number"]::placeholder {
-  color: var(--placeholder, #9ca3af);
+  color: var(--placeholder);
 }
 
 .form-field input[type="text"]:focus,
 .form-field input[type="number"]:focus,
 .form-field select:focus {
-  border-color: var(--primary, #2563eb);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary, #2563eb) 20%, transparent);
-}
-
-input.ng-invalid.ng-touched {
-  border-color: var(--danger, #ef4444);
-}
-
-.error {
-  margin-top: 6px;
-  color: var(--danger, #dc2626);
-}
-
-.error small {
-  display: block;
-  line-height: 1.2;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary-color) 20%, transparent);
 }
 
 button[type="submit"],
@@ -102,7 +89,7 @@ button[type="button"] {
   padding: 10px 16px;
   font-weight: 600;
   cursor: pointer;
-  background: var(--primary, #2563eb);
+  background: var(--primary-color);
   color: #fff;
   transition: transform 0.05s ease, background-color 0.2s ease, opacity 0.2s ease;
   
@@ -110,7 +97,7 @@ button[type="button"] {
 
 button[type="submit"]:hover,
 button[type="button"]:hover {
-  background: color-mix(in oklab, var(--primary, #2563eb) 90%, #000);
+  background: color-mix(in oklab, var(--primary-color) 90%, #000);
 }
 
 button[type="submit"]:active,
@@ -202,51 +189,6 @@ p-toast {
   margin-bottom: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .registro-container {
-    background: var(--card-bg, #0b1220);
-    color: var(--card-text, #e5e7eb);
-    border-color: var(--border, #243044);
-  }
-  .form-field input[type="text"],
-  .form-field input[type="number"] {
-    background: var(--input-bg, #0f172a);
-    color: var(--input-text, #e5e7eb);
-    border-color: var(--input-border, #334155);
-  }
-}
-
-
-:host {
-  --card-bg: #ffffff;
-  --card-text: #111827;
-  --heading-text: #0f172a;
-  --label-text: #374151;
-  --border: #e5e7eb;
-  --input-bg: #ffffff;
-  --input-text: #111827;
-  --input-border: #d1d5db;
-  --placeholder: #9ca3af;
-  --primary: #2563eb;
-  --danger: #dc2626;
-}
-
-:host-context(.theme-dark),
-:host-context(.dark),
-:host-context([data-theme="dark"]) {
-  --card-bg: #0b1220;
-  --card-text: #e5e7eb;
-  --heading-text: #e5e7eb;
-  --label-text: #cbd5e1;
-  --border: #243044;
-  --input-bg: #0f172a;
-  --input-text: #e5e7eb;
-  --input-border: #334155;
-  --placeholder: #94a3b8;
-  --primary: #3b82f6;
-  --danger: #f87171;
-}
-
 .metodos-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -272,7 +214,7 @@ p-toast {
 .checkbox-item input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: var(--primary);
+  accent-color: var(--primary-color);
 }
 
 .full-row {
@@ -313,18 +255,13 @@ p-toast {
 .total-cost {
   margin-top: 8px;
   padding: 8px 12px;
-  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  background: color-mix(in oklab, var(--primary-color) 10%, transparent);
   border-radius: 6px;
   display: flex;
   justify-content: space-between;
   font-weight: 600;
 }
 
-.requerido {
-  color: var(--danger);
-}
-
-/* Estilos del modal de campos obligatorios */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -409,6 +346,7 @@ p-toast {
 
 .modal-body {
   padding: 24px;
+  background: var(--table-bg);
 }
 
 .modal-info {
@@ -429,9 +367,9 @@ p-toast {
 
 .modal-subtitle {
   font-weight: 600;
-  color: #333;
   margin-bottom: 12px;
   font-size: 1rem;
+  color: var(--text-dark);
 }
 
 .campos-faltantes {
@@ -442,7 +380,7 @@ p-toast {
 
 .campos-faltantes li {
   padding: 12px 16px;
-  background-color: #f8f9fa;
+  background: var(--li-registro-bg);
   border-left: 3px solid #ff6b6b;
   margin-bottom: 8px;
   border-radius: 6px;
@@ -468,12 +406,12 @@ p-toast {
   border-top: 1px solid #e9ecef;
   display: flex;
   justify-content: flex-end;
-  background-color: #f8f9fa;
   border-radius: 0 0 12px 12px;
+  background: var(--table-bg);
 }
 
 .btn-entendido {
-  background: var(--primary, #2563eb);
+  background: var(--primary-color);
   color: white;
   border: none;
   padding: 12px 32px;
@@ -482,12 +420,12 @@ p-toast {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+  box-shadow: 0 2px 8px rgba(76, 134, 175, 0.3);
 }
 
 .btn-entendido:hover {
-  background: color-mix(in oklab, var(--primary, #2563eb) 90%, #000);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+  background: color-mix(in oklab, var(--primary-color) 90%, #000);
+  box-shadow: 0 4px 12px rgba(76, 134, 175, 0.3);
   transform: translateY(-1px);
 }
 
@@ -498,7 +436,7 @@ p-toast {
   
 /* Estilos para el asterisco de campos obligatorios */
 .requerido {
-  color: #dc3545;
+  color: var(--danger-color);
   font-weight: bold;
   margin-left: 2px;
 }

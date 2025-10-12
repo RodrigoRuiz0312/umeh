@@ -34,7 +34,8 @@ export class InsumoService {
   private medicamentosURL = `${this.baseUrl}/medicamentos`;
   private triageURL = `${this.baseUrl}/triage`;
   private procedimientoURL = `${this.baseUrl}/procedimientos`;
-  
+  private resumenURL = `${this.baseUrl}/dashboard/resumen`;
+
   private medicamentosCache: Medicamento[] | null = null;
   private triageCache: Triage[] | null = null;
   private procedimientoCache: Procedimiento[] | null = null;
@@ -46,7 +47,7 @@ export class InsumoService {
   // "********************************************************************************************************"
   getInsumos(): Observable<Medicamento[]> {
     if (this.medicamentosCache) {
-    
+
       return of(this.medicamentosCache);
     }
 
@@ -59,10 +60,20 @@ export class InsumoService {
     );
   }
 
+  getResumen(): Observable<{ total_meds: number; stock_bajo: number; total_triage: number }> {
+    const url = this.resumenURL;
+    return this.http.get<{ total_meds: number; stock_bajo: number; total_triage: number }>(url).pipe(
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error obteniendo resumen:', error.message || error);
+        return throwError(() => new Error('Error obteniendo resumen: ' + (error.error?.message || error.message)));
+      })
+    );
+  }
+
   // Obtener el material de triage
   getMaterial_Triage(): Observable<Triage[]> {
     if (this.triageCache) {
-    
+
       return of(this.triageCache);
     }
 
@@ -168,7 +179,7 @@ export class InsumoService {
     );
   }
 
-  crearProcedimiento(data: any): Observable<any>{
+  crearProcedimiento(data: any): Observable<any> {
     return this.http.post(this.procedimientoURL, data);
   }
 

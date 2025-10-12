@@ -1,5 +1,6 @@
 <div class="home-container">
     
+    <!-- Modal de seleccion de inventario -->
     <div *ngIf="showInventoryModal" class="modal-backdrop" (click)="onBackdropClick($event)">
         <div class="modal-container">
             <div class="modal-header">
@@ -31,6 +32,7 @@
             </div>
         </div>
     </div>
+
     <!-- Header -->
     <header class="header-section">
         <div class="header-content">
@@ -56,8 +58,8 @@
                     <i class="icon-box"></i>
                 </div>
                 <div class="stat-content">
-                    <h3 class="stat-number">{{ dashboardStats.totalInsumos }}</h3>
-                    <p class="stat-label">Total Insumos</p>
+                    <h3 class="stat-number">{{ totalMedicamentos }}</h3>
+                    <p class="stat-label">Medicamentos en stock</p>
                 </div>
             </div>
 
@@ -66,7 +68,7 @@
                     <i class="icon-alert"></i>
                 </div>
                 <div class="stat-content">
-                    <h3 class="stat-number">{{ dashboardStats.insumosStockBajo }}</h3>
+                    <h3 class="stat-number">{{ stockBajo }}</h3>
                     <p class="stat-label">Stock Bajo</p>
                 </div>
             </div>
@@ -76,7 +78,7 @@
                     <i class="icon-medical"></i>
                 </div>
                 <div class="stat-content">
-                    <h3 class="stat-number">{{ dashboardStats.materialesMedicos }}</h3>
+                    <h3 class="stat-number">{{ totalMaterial }}</h3>
                     <p class="stat-label">Material Médico</p>
                 </div>
             </div>
