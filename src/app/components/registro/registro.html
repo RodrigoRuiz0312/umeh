@@ -23,7 +23,7 @@
         </ul>
       </div>
       <div class="modal-footer">
-        <button class="btn-entendido" (click)="cerrarModalCamposObligatorios()">
+        <button class="btn-entendido" (click)="cerrarModalCamposObligatorios()">  
           Entendido
         </button>
       </div>
@@ -35,11 +35,11 @@
     <!-- Tipo de insumo -->
     <div class="form-field full-row">
       <label for="tipo">¿Qué desea registrar?</label>
-      <select id="tipo" formControlName="tipo">
-        <option value="medicamento">Medicamento</option>
-        <option value="material">Material</option>
-        <option value="procedimiento">Procedimiento</option>
-      </select>
+      <p-select [options]="[
+          {label: 'Medicamento', value: 'medicamento'},
+          {label: 'Material', value: 'material'},
+          {label: 'Procedimiento', value: 'procedimiento'}
+        ]" formControlName="tipo" id="tipo" class="p-select-custom" />
     </div>
     <!-- Nombre (solo insumos) -->
     <div class="form-field" *ngIf="form.get('tipo')?.value !== 'procedimiento'">
@@ -114,13 +114,16 @@
             <div formArrayName="responsables">
               <div class="form-field inline" *ngFor="let r of responsablesFA.controls; let i = index"
                 [formGroupName]="i">
-                <select formControlName="nombre">
-                  <option value="UMEH">UMEH</option>
-                  <option value="ENFERMERO">ENFERMERO</option>
-                  <option value="MEDICO">MEDICO</option>
-                </select>
+                <p-select [options]="[
+                  {label: 'UMEH', value: 'UMEH'},
+                  {label: 'ENFERMERO', value: 'ENFERMERO'},
+                  {label: 'MEDICO', value: 'MEDICO'}
+                ]" formControlName="nombre" />
                 <input type="number" formControlName="costo" placeholder="Costo" />
-                <button type="button" (click)="removeResponsable(i)">🗑️</button>
+                <button type="button" class="deleteButton" (click)="removeResponsable(i)">
+                  🗑️
+                  <span class="tooltip">Eliminar</span>
+                </button>
               </div>
               <button type="button" (click)="addResponsable()" class="add-btn">+ Agregar Responsable</button>
             </div>
@@ -142,7 +145,7 @@
         <!-- Insumos en dos columnas (formulario + lista en tiempo real) -->
         <div class="two-col full-row">
           <div>
-            <h3>Insumos utilizados <span class="requerido">*</span></h3>
+            <h3>Insumos utilizados</h3>
             <div formArrayName="insumos">
               <div class="form-field inline" *ngFor="let ins of insumosFA.controls; let i = index" [formGroupName]="i">
                 <!-- Búsqueda por teclado con datalist -->
@@ -153,20 +156,23 @@
                   <option *ngFor="let t of materiales" [value]="t.nombre"></option>
                 </datalist>
                 <!-- Select opcional para selección directa -->
-                <select formControlName="id" (change)="onSelectInsumo(i)">
+                <select formControlName="encoded" (change)="onSelectInsumo(i)">
                   <option [ngValue]="null">-- Selecciona --</option>
                   <optgroup label="Medicamentos">
-                    <option *ngFor="let m of medicamentos" [ngValue]="m.id">{{ m.nombre }} (Disp: {{ m.cantidad }})
+                    <option *ngFor="let m of medicamentos" [value]="'med-'+m.id">{{ m.nombre }} (Disp: {{ m.cantidad }})
                     </option>
                   </optgroup>
                   <optgroup label="Material TRIAGE">
-                    <option *ngFor="let t of materiales" [ngValue]="t.id">{{ t.nombre }} (Disp: {{ t.cantidad }})
+                    <option *ngFor="let t of materiales" [value]="'mat-'+t.id">{{ t.nombre }} (Disp: {{ t.cantidad }})
                     </option>
                   </optgroup>
                 </select>
                 <input type="number" min="0" formControlName="cantidad" placeholder="Cantidad"
                   (change)="onCantidadChange(i)" />
-                <button type="button" (click)="removeInsumo(i)">🗑️</button>
+                <button type="button" class="deleteButton" (click)="removeInsumo(i)">
+                  🗑️
+                  <span class="tooltip">Eliminar</span>
+                </button>
               </div>
               <button type="button" (click)="addInsumo()">+ Agregar Insumo</button>
             </div>

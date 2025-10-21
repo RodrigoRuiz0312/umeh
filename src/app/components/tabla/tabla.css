@@ -61,18 +61,14 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
 }
 
 .btn-edit:hover {
-  background: color-mix(in oklab, var(--primary-color-hover) 90%, #000);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
   transform: translateY(-1px);
 }
 
 .btn:hover{
-  background: color-mix(in oklab, var(--primary-color-hover) 90%, #000);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
   transform: translateY(-1px);
 }
 
@@ -96,7 +92,7 @@
 }
 
 .table td.actions {
-  align-items: center;
+  align-items: center;  
   padding-left: 15px;
   padding-right: 20px;
   white-space: nowrap;
@@ -157,7 +153,6 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 2px solid #f0f0f0;
   background: linear-gradient(135deg, #2563eb 0%, #ffffff 100%);
   color: white;
   border-radius: 12px 12px 0 0;
@@ -174,12 +169,13 @@
   border-top: 1px solid #e9ecef;
   display: flex;
   justify-content: space-between;
-  background-color: #f8f9fa;
+  background-color: var(--table-bg);
   border-radius: 0 0 12px 12px;
 }
 
 .modal-body {
   padding: 24px;
+  background: var(--table-bg);
 }
 
 .modal-close {
@@ -218,9 +214,7 @@
   position: relative;
   overflow: hidden;
 }
-.deleteButton svg {
-  width: 44%;
-}
+
 .deleteButton:hover {
   background-color: rgb(237, 56, 56);
   overflow: visible;
@@ -255,13 +249,7 @@
   position: relative;
   overflow: hidden;
 }
-.editButton svg {
-  width: 44%;
-}
-.editButton:hover {
-  background-color: rgb(56, 237, 65);
-  overflow: visible;
-}
+
 .pencil path {
   transition: all 0.2s;
 }
@@ -271,6 +259,7 @@
 .editButton:active {
   transform: scale(0.98);
 }
+
 .tooltip {
   --tooltip-color: rgb(41, 41, 41);
   position: absolute;
@@ -289,6 +278,7 @@
   transition: all 0.5s;
   z-index: 1;
 }
+
 .tooltip::before {
   position: absolute;
   width: 10px;
@@ -298,6 +288,20 @@
   background-color: var(--tooltip-color);
   bottom: -10%;
 }
+
 .editButton:hover .tooltip {
   opacity: 1;
+}
+
+.btn-iconP {
+  width: 20px;
+  height: 20px;
+}
+
+.action-btnP {
+  margin-right: 8px;
+}
+
+.action-btnP:last-child {
+  margin-right: 0;
 }

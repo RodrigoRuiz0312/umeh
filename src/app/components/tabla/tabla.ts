@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
   imports: [CommonModule, ToastModule, SkeletonModule, FormsModule],
   templateUrl: './tabla.html',
   styleUrl: './tabla.css',
-  providers: [MessageService] // necesario para el toast
+  providers: [MessageService]
 })
 export class Tabla implements OnInit {
   medicamentos: Medicamento[] = [];
@@ -22,12 +22,13 @@ export class Tabla implements OnInit {
   loading = true;
   // búsqueda y ordenamiento
   searchTerm = '';
-  sortColumn: 'nombre' | 'cantidad' | 'costo' | 'metodo_aplicacion' = 'nombre';
+  sortColumn: 'nombre' | 'cantidad' | 'costo' = 'nombre';
   sortDirection: 'asc' | 'desc' = 'asc';
   // estado del modal de edición
   modalOpen = false;
   selectedMedicamento: Medicamento | null = null;
   editedCantidad: number | null = null;
+  nombreNuevo: string = '';
   loadingRows = Array.from({ length: 14 });
 
   constructor(private insumosService: InsumoService,
@@ -81,7 +82,7 @@ export class Tabla implements OnInit {
     this.applyFilters();
   }
 
-  toggleSort(column: 'nombre' | 'cantidad' | 'costo' | 'metodo_aplicacion') {
+  toggleSort(column: 'nombre' | 'cantidad' | 'costo') {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
@@ -91,6 +92,18 @@ export class Tabla implements OnInit {
     this.applyFilters();
   }
 
+  onSortOptionChange(value: string) {
+    const [col, dir] = (value || '').split(':');
+    const validCols = ['nombre','cantidad','costo'] as const;
+    if (col && (validCols as readonly string[]).includes(col)) {
+      this.sortColumn = col as any;
+    }
+    if (dir === 'asc' || dir === 'desc') {
+      this.sortDirection = dir;
+    }
+    this.applyFilters();
+  }
+  
   private applyFilters() {
     const term = this.searchTerm.trim().toLowerCase();
     let data = [...this.medicamentos];
@@ -111,8 +124,6 @@ export class Tabla implements OnInit {
         comp = (a.cantidad ?? 0) - (b.cantidad ?? 0);
       } else if (this.sortColumn === 'costo') {
         comp = (a.costo ?? 0) - (b.costo ?? 0);
-      } else {
-        comp = (a.metodo_aplicacion || []).join(', ').localeCompare((b.metodo_aplicacion || []).join(', '));
       }
       return this.sortDirection === 'asc' ? comp : -comp;
     });
@@ -122,12 +133,14 @@ export class Tabla implements OnInit {
 
   openEdit(medicamento: Medicamento) {
     this.selectedMedicamento = medicamento;
+    this.nombreNuevo = medicamento.nombre;
     this.editedCantidad = medicamento.cantidad;
     this.modalOpen = true;
   }
 
   closeEdit() {
     this.modalOpen = false;
+    this.nombreNuevo = '';
     this.selectedMedicamento = null;
     this.editedCantidad = null;
   }
@@ -135,6 +148,11 @@ export class Tabla implements OnInit {
   saveEdit() {
     if (!this.selectedMedicamento) return;
     const cantidad = Number(this.editedCantidad);
+    const nombre = String(this.nombreNuevo);
+    if (!nombre) {
+      this.messageService.add({ severity: 'warn', summary: 'Dato inválido', detail: 'El nombre no puede estar vacío.' });
+      return;
+    }
     if (Number.isNaN(cantidad)) {
       this.messageService.add({ severity: 'warn', summary: 'Dato inválido', detail: 'La cantidad debe ser numérica.' });
       return;
@@ -145,7 +163,7 @@ export class Tabla implements OnInit {
       return;
     }
 
-    this.insumosService.updateInsumo(this.selectedMedicamento.id, { cantidad }).subscribe({
+    this.insumosService.updateInsumo(this.selectedMedicamento.id, { cantidad, nombre }).subscribe({
       next: (actualizado) => {
         const idx = this.medicamentos.findIndex(i => i.id === actualizado.id);
         if (idx !== -1) this.medicamentos[idx] = { ...this.medicamentos[idx], ...actualizado };

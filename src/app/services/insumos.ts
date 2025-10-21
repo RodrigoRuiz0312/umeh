@@ -183,8 +183,23 @@ export class InsumoService {
     return this.http.post(this.procedimientoURL, data);
   }
 
+  getProcedimientos(): Observable<Procedimiento[]> {
+    if (this.procedimientoCache) {
+      return of(this.procedimientoCache);
+    }
+
+    return this.http.get<Procedimiento[]>(this.procedimientoURL).pipe(
+      tap(data => this.procedimientoCache = data),
+      catchError((error) => {
+        console.error('❌ Error obteniendo procedimientos:', error.message || error);
+        return throwError(() => new Error('No se pudo obtener la lista de procedimientos'));
+      })
+    );
+  }
+
   // Método opcional para invalidar la cache
   clearCache() {
     this.medicamentosCache = null;
+    this.triageCache = null; // 🔥 Agregar esta línea
   }
 }

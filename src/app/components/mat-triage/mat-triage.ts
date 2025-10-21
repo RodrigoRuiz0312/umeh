@@ -91,6 +91,18 @@ export class MatTriage implements OnInit {
     this.applyFilters();
   }
 
+  onSortOptionChange(value: string) {
+    const [col, dir] = (value || '').split(':');
+    const validCols = ['nombre', 'cantidad', 'unidad', 'costo'] as const;
+    if (col && (validCols as readonly string[]).includes(col)) {
+      this.sortColumn = col as any;
+    }
+    if (dir === 'asc' || dir === 'desc') {
+      this.sortDirection = dir;
+    }
+    this.applyFilters();
+  }
+
   private applyFilters() {
     const term = this.searchTerm.trim().toLowerCase();
     let data = [...this.triage];

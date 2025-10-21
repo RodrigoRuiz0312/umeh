@@ -3,6 +3,7 @@ import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { InsumoService } from '../../services/insumos';
+import { SkeletonModule } from 'primeng/skeleton';
 
 interface InventoryOption {
   id: string;
@@ -16,16 +17,16 @@ interface InventoryOption {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, SkeletonModule],
   templateUrl: './home.html',
   styleUrls: ['./home.css']
 })
 export class HomeComponent implements OnInit {
   currentDate = new Date();
   showInventoryModal = false;
-  totalMedicamentos = 0;
-  totalMaterial = 0;
-  stockBajo = 0;
+  totalMedicamentos: number | null = null;
+  totalMaterial: number | null = null;
+  stockBajo: number | null = null;
 
   inventoryOptions: InventoryOption[] = [
     {
@@ -33,7 +34,7 @@ export class HomeComponent implements OnInit {
       title: 'Medicamentos',
       description: 'Ver inventario completo de medicamentos',
       icon: 'fa-pills',
-      route: '/inventario/medicamentos',
+      route: '/insumos/medicamentos',
       color: 'primary'
     },
     {
@@ -41,7 +42,7 @@ export class HomeComponent implements OnInit {
       title: 'Material de Triage',
       description: 'Ver material médico para clasificación',
       icon: 'fa-kit-medical',
-      route: '/inventario/triage',
+      route: '/insumos/triage',
       color: 'success'
     }
   ];
@@ -68,9 +69,9 @@ export class HomeComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error obteniendo resumen:', error);
-        this.totalMedicamentos = 0;
-        this.stockBajo = 0;
-        this.totalMaterial = 0;
+        this.totalMedicamentos;
+        this.stockBajo;
+        this.totalMaterial;
       }
     });
   }

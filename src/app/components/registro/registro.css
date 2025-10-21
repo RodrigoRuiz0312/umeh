@@ -16,7 +16,7 @@
 
 .registro-container h2 {
   margin: 0 0 16px 0;
-  font-size: 1.9rem;
+  font-size: var(--fs-3xl);
   color: var(--heading-text);
 }
 
@@ -24,7 +24,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(240px, 1fr));
   gap: 12px 16px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
 }
 
 @media (max-width: 640px) {
@@ -45,8 +45,7 @@
 }
 
 .form-field input[type="text"],
-.form-field input[type="number"],
-.form-field select {
+.form-field input[type="number"] {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--input-border);
@@ -55,6 +54,36 @@
   color: var(--input-text);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* Ancho completo */
+.p-select-custom {
+  width: 100%;
+}
+
+/* Estilo base del select */
+::ng-deep .p-select-custom .p-select {
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+::ng-deep .p-select-custom .p-select:hover {
+  border-color: #5a9;
+}
+
+/* Fondo y color de texto al pasar el mouse sobre una opción */
+::ng-deep .p-select-option:hover {
+  background-color: #e0f7fa !important;
+  color: #00695c !important;
+}
+
+/* Opción seleccionada (cuando ya está elegida) */
+::ng-deep .p-select-option.p-select-option-selected {
+  background-color: #b2ebf2 !important;
+  color: #000000 !important;
+  font-weight: 600;
 }
 
 .form-field textarea {
@@ -75,8 +104,7 @@
 }
 
 .form-field input[type="text"]:focus,
-.form-field input[type="number"]:focus,
-.form-field select:focus {
+.form-field input[type="number"]:focus {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary-color) 20%, transparent);
 }
@@ -92,7 +120,6 @@ button[type="button"] {
   background: var(--primary-color);
   color: #fff;
   transition: transform 0.05s ease, background-color 0.2s ease, opacity 0.2s ease;
-  
 }
 
 button[type="submit"]:hover,
@@ -313,14 +340,14 @@ p-toast {
   align-items: center;
   padding: 20px 24px;
   border-bottom: 2px solid #f0f0f0;
-  background: linear-gradient(135deg, #2563eb 0%, #ffffff 100%);
+  background: linear-gradient(135deg, var(--primary-color) 0%, #ffffff 100%);
   color: white;
   border-radius: 12px 12px 0 0;
 }
 
-.modal-header h3 {
+.modal-header h2 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 600;
 }
 
@@ -328,7 +355,7 @@ p-toast {
   background: transparent;
   border: none;
   color: rgba(0, 0, 0, 0.731);
-  font-size: 2rem;
+  font-size: var(--fs-4xl);
   cursor: pointer;
   padding: 0;
   width: 32px;
@@ -360,15 +387,15 @@ p-toast {
 }
 
 .asterisco-demo {
-  color: #dc3545;
+  color: var(--danger-color);
   font-weight: bold;
-  font-size: 1.1em;
+  font-size: var(--fs-lg);
 }
 
 .modal-subtitle {
   font-weight: 600;
   margin-bottom: 12px;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   color: var(--text-dark);
 }
 
@@ -387,7 +414,7 @@ p-toast {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: #495057;
   transition: background-color 0.2s;
 }
@@ -397,7 +424,7 @@ p-toast {
 }
 
 .campo-icono {
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   flex-shrink: 0;
 }
 
@@ -416,7 +443,7 @@ p-toast {
   border: none;
   padding: 12px 32px;
   border-radius: 6px;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -449,7 +476,7 @@ p-toast {
   }
 
   .modal-header h3 {
-    font-size: 1.1rem;
+    font-size: var(--fs-lg);
   }
 
   .modal-body {
@@ -458,6 +485,251 @@ p-toast {
 
   .campos-faltantes li {
     padding: 10px 12px;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
   }
+}
+
+/* Estilos para el select de insumos (medicamentos/materiales) */
+.form-field.inline select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--input-text);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.form-field.inline select:hover {
+  border-color: color-mix(in oklab, var(--primary-color) 60%, transparent);
+}
+
+.form-field.inline select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary-color) 20%, transparent);
+}
+
+/* Estilos para los optgroups */
+.form-field.inline select optgroup {
+  font-weight: 600;
+  color: var(--heading-text);
+  background-color: color-mix(in oklab, var(--primary-color) 10%, transparent);
+}
+
+.form-field.inline select option {
+  padding: 8px 12px;
+  background: var(--input-bg);
+  color: var(--input-text);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 30%, transparent);
+}
+
+.form-field.inline select option:hover {
+  background-color: color-mix(in oklab, var(--primary-color) 20%, transparent) !important;
+  color: var(--primary-color) !important;
+}
+
+/* Estilo para la opción placeholder */
+.form-field.inline select option[value=""] {
+  color: var(--placeholder);
+  font-style: italic;
+}
+
+/* Mejoras responsive para los campos inline */
+@media (max-width: 768px) {
+  .form-field.inline {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .form-field.inline input[list],
+  .form-field.inline select,
+  .form-field.inline input[type="number"],
+  .form-field.inline button {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  
+  .form-field.inline button {
+    justify-self: start;
+    width: fit-content;
+  }
+}
+
+/* Estilos para el datalist (búsqueda por teclado) */
+.form-field.inline input[list] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--input-text);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field.inline input[list]:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary-color) 20%, transparent);
+}
+
+/* Estilos para los botones de agregar */
+.add-btn {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: color-mix(in oklab, var(--primary-color) 20%, transparent);
+  color: var(--primary-color);
+  transition: all 0.2s ease;
+  margin-top: 8px;
+}
+
+.add-btn:hover {
+  background: color-mix(in oklab, var(--primary-color) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.add-btn:active {
+  transform: translateY(0);
+}
+
+/* Botones de eliminar en campos inline */
+.form-field.inline button {
+  background: #f8f9fa;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+}
+
+.form-field.inline button:hover {
+  background: #e9ecef;
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+/* Mejora visual para los títulos de secciones */
+.proc-grid h3,
+.proc-grid h4 {
+  color: var(--heading-text);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.proc-grid h3 {
+  font-size: var(--fs-lg);
+  border-bottom: 2px solid color-mix(in oklab, var(--primary-color) 30%, transparent);
+  padding-bottom: 6px;
+}
+
+.proc-grid h4 {
+  font-size: var(--fs-lg);
+  color: var(--label-text);
+}
+
+/* Aplica padding general a los selects estándar */
+select {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+/* Asegura espaciado entre los elementos del formulario dinámico */
+.form-field.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; /* espacio horizontal entre elementos */
+  margin-bottom: 0.5rem; /* separación entre filas */
+}
+
+/* Ajuste visual del input y botón para mantener coherencia */
+.form-field.inline input[type="number"] {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+}
+
+.form-field.inline button {
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  background: #f8f8f8;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.form-field.inline button:hover {
+  background: #e9e9e9;
+}
+
+.deleteButton {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.deleteButton svg {
+  width: 44%;
+}
+.deleteButton:hover {
+  background-color: rgb(237, 56, 56);
+  overflow: visible;
+}
+.bin path {
+  transition: all 0.2s;
+}
+.deleteButton:hover .bin path {
+  fill: #fff;
+}
+.deleteButton:active {
+  transform: scale(0.98);
+}
+.deleteButton:hover .tooltip {
+  opacity: 1;
+}
+
+.tooltip {
+  --tooltip-color: rgb(41, 41, 41);
+  position: absolute;
+  top: -40px;
+  background-color: var(--tooltip-color);
+  color: white;
+  border-radius: 5px;
+  font-size: var(--fs-xs);
+  padding: 8px 12px;
+  font-weight: 600;
+  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.105);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.5s;
+  z-index: 1;
+}
+.tooltip::before {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  content: "";
+  background-color: var(--tooltip-color);
+  bottom: -10%;
 }

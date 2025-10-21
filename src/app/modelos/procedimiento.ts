@@ -1,7 +1,8 @@
 export interface Procedimiento {
-    id: number;
-    descripcion: string;
+    id_procedimiento: number;
+    procedimiento: string;
     observaciones: string;
-    costos_detalle: any[];
-    insumos_detalle: any[];
+    costos_detalle: { responsable: string; costo: number }[];
+    costo_total: number;
+    insumos_detalle: { insumo: string; tipo: string; cantidad: number }[];
 }

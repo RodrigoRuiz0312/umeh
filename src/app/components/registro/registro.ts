@@ -6,11 +6,12 @@ import { MessageService } from 'primeng/api';
 import { InsumoService } from '../../services/insumos';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { SelectModule } from 'primeng/select';
 
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastModule],
+  imports: [CommonModule, ReactiveFormsModule, ToastModule, SelectModule],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
   providers: [MessageService]
@@ -26,6 +27,7 @@ export class Registro implements OnInit {
   materiales: Array<{ id: number; nombre: string; cantidad: number }> = [];
   mostrarModalCamposObligatorios = false;
   camposFaltantes: string[] = [];
+  insumosOptions: any[] = [];
 
   // Cierra el modal de campos obligatorios
   cerrarModalCamposObligatorios() {
@@ -54,9 +56,7 @@ export class Registro implements OnInit {
           }
         });
       }
-      if (this.insumosFA.length === 0) {
-        faltantes.push('Al menos un insumo');
-      } else {
+      if (this.insumosFA.length > 0) {
         this.insumosFA.controls.forEach((ctrl, index) => {
           const id = ctrl.get('id')?.value;
           const cantidad = Number(ctrl.get('cantidad')?.value);
@@ -122,7 +122,7 @@ export class Registro implements OnInit {
         descripcion: ['', Validators.required],
         observaciones: [''],
         responsables: this.fb.array([], Validators.required),
-        insumos: this.fb.array([], Validators.required)
+        insumos: this.fb.array([])
       })
     });
   }
@@ -160,7 +160,8 @@ export class Registro implements OnInit {
 
         procGroup.get('descripcion')?.setValidators([Validators.required]);
         procGroup.get('responsables')?.setValidators([Validators.required]);
-        procGroup.get('insumos')?.setValidators([Validators.required]);
+        // "insumos" opcional en procedimiento
+        procGroup.get('insumos')?.clearValidators();
       } else {
         nombreCtrl?.setValidators([Validators.required, Validators.maxLength(100)]);
         cantidadCtrl?.setValidators([Validators.required, Validators.min(0)]);
@@ -205,11 +206,10 @@ export class Registro implements OnInit {
     if (tipo === 'procedimiento') {
       const descripcionValida = this.procGroup.get('descripcion')?.valid;
       const tieneResponsables = this.responsablesFA.length > 0;
-      const tieneInsumos = this.insumosFA.length > 0;
       const responsablesValidos = this.responsablesFA.controls.every(c => c.valid);
-      const insumosValidos = this.insumosFA.controls.every(c => c.valid);
+      const insumosValidos = this.insumosFA.length === 0 || this.insumosFA.controls.every(c => c.valid);
 
-      return !!(descripcionValida && tieneResponsables && tieneInsumos &&
+      return !!(descripcionValida && tieneResponsables &&
         responsablesValidos && insumosValidos);
     } else {
       const camposBasicosValidos = this.nombre?.valid &&
@@ -242,6 +242,7 @@ export class Registro implements OnInit {
   addInsumo() {
     this.insumosFA.push(this.fb.group({
       id: [null, Validators.required],
+      encoded: [''],
       tipo: [null],
       nombre: [''],
       busqueda: [''],
@@ -257,23 +258,31 @@ export class Registro implements OnInit {
 
   onSelectInsumo(index: number) {
     const ctrl = this.insumosFA.at(index) as FormGroup;
-    const id = ctrl.get('id')?.value as number | null;
+    const encoded = String(ctrl.get('encoded')?.value || '');
 
-    if (id == null) {
-      ctrl.patchValue({ tipo: null, nombre: '' });
+    if (!encoded) {
+      ctrl.patchValue({ id: null, tipo: null, nombre: '' });
       return;
     }
 
-    const med = this.medicamentos.find(m => m.id === id);
-    const mat = this.materiales.find(m => m.id === id);
+    const [tipoPrefix, idStr] = encoded.split('-');
+    const idNum = Number(idStr);
+    const tipo = tipoPrefix === 'med' ? 'medicamento' : tipoPrefix === 'mat' ? 'material' : null;
 
-    if (med) {
-      ctrl.patchValue({ tipo: 'medicamento', nombre: med.nombre });
-    } else if (mat) {
-      ctrl.patchValue({ tipo: 'material', nombre: mat.nombre });
+    if (!tipo || !Number.isFinite(idNum)) {
+      ctrl.patchValue({ id: null, tipo: null, nombre: '' });
+      return;
     }
 
-    // Solo validar disponibilidad, NO actualizar inventario
+    if (tipo === 'medicamento') {
+      const med = this.medicamentos.find(m => m.id === idNum);
+      ctrl.patchValue({ id: idNum, tipo, nombre: med?.nombre || '' });
+    } else {
+      const mat = this.materiales.find(t => t.id === idNum);
+      ctrl.patchValue({ id: idNum, tipo, nombre: mat?.nombre || '' });
+    }
+
+    // Validar disponibilidad después de seleccionar
     this.validarDisponibilidadInsumo(index);
   }
 
@@ -291,19 +300,30 @@ export class Registro implements OnInit {
     const med = this.medicamentos.find(m => m.nombre.toLowerCase() === query);
     const mat = this.materiales.find(t => t.nombre.toLowerCase() === query);
 
+    if (med && mat) {
+      // Ambiguo: no decidir automáticamente
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Nombre ambiguo',
+        detail: 'Existe un medicamento y un material con el mismo nombre. Selecciona desde el listado.',
+        life: 3000
+      });
+      return;
+    }
+
     if (med) {
-      ctrl.patchValue({ id: med.id, tipo: 'medicamento', nombre: med.nombre });
+      ctrl.patchValue({ id: med.id, encoded: `med-${med.id}`, tipo: 'medicamento', nombre: med.nombre });
       this.validarDisponibilidadInsumo(index);
       return;
     }
 
     if (mat) {
-      ctrl.patchValue({ id: mat.id, tipo: 'material', nombre: mat.nombre });
+      ctrl.patchValue({ id: mat.id, encoded: `mat-${mat.id}`, tipo: 'material', nombre: mat.nombre });
       this.validarDisponibilidadInsumo(index);
       return;
     }
 
-    ctrl.patchValue({ id: null, tipo: null, nombre: '' });
+    ctrl.patchValue({ id: null, encoded: '', tipo: null, nombre: '' });
   }
 
   // NUEVO MÉTODO: Solo valida y muestra advertencia, NO actualiza inventario
@@ -315,28 +335,38 @@ export class Registro implements OnInit {
 
     if (!id || !tipo || cantidadSolicitada <= 0) return;
 
-    const disponible = tipo === 'medicamento'
+    // Inventario actual del insumo seleccionado
+    const inventarioActual = tipo === 'medicamento'
       ? (this.medicamentos.find(m => m.id === id)?.cantidad ?? 0)
       : (this.materiales.find(m => m.id === id)?.cantidad ?? 0);
 
+    // Sumar todo lo solicitado en el formulario para este insumo (incluye esta fila)
+    let totalSolicitado = 0;
+    for (let i = 0; i < this.insumosFA.length; i++) {
+      const c = this.insumosFA.at(i) as FormGroup;
+      if (c.get('id')?.value === id && c.get('tipo')?.value === tipo) {
+        totalSolicitado += Number(c.get('cantidad')?.value || 0);
+      }
+    }
+
+    // Disponibilidad restante considerando todas las líneas (incluyendo esta)
+    const remaining = inventarioActual - totalSolicitado;
+    // Disponible antes de aplicar la cantidad de ESTA línea (para mensaje de "Disponible")
+    const disponibleAntes = inventarioActual - (totalSolicitado - cantidadSolicitada);
     const nombre = ctrl.get('nombre')?.value || 'Insumo';
 
-    // Calcular cuántos quedarían disponibles
-    const quedarian = disponible - cantidadSolicitada;
-
-    if (quedarian < 0) {
+    if (remaining < 0) {
       this.messageService.add({
         severity: 'warn',
         summary: 'Inventario insuficiente',
-        detail: `${nombre}: Solicitado ${cantidadSolicitada}, Disponible ${disponible}`,
+        detail: `${nombre}: Solicitado ${cantidadSolicitada}, Disponible ${disponibleAntes}`,
         life: 3000
       });
     } else {
-      // Mostrar info de lo que quedaría disponible
       this.messageService.add({
         severity: 'info',
         summary: 'Vista previa',
-        detail: `${nombre}: Quedarían ${quedarian} disponibles`,
+        detail: `${nombre}: Quedarían ${remaining} disponibles`,
         life: 2000
       });
     }
@@ -344,6 +374,7 @@ export class Registro implements OnInit {
 
   // MÉTODO AUXILIAR: Calcular el inventario disponible considerando todos los insumos agregados
   private calcularDisponibleReal(id: number, tipo: 'medicamento' | 'material'): number {
+    // Obtener inventario actual desde los arrays cargados
     const inventarioActual = tipo === 'medicamento'
       ? (this.medicamentos.find(m => m.id === id)?.cantidad ?? 0)
       : (this.materiales.find(m => m.id === id)?.cantidad ?? 0);
@@ -508,6 +539,8 @@ export class Registro implements OnInit {
 
   // Validar que hay suficiente inventario para todos los insumos
   private async validarInventarioProcedimiento(): Promise<boolean> {
+    const errores: string[] = [];
+
     for (let i = 0; i < this.insumosFA.length; i++) {
       const ctrl = this.insumosFA.at(i) as FormGroup;
       const id = ctrl.get('id')?.value as number | null;
@@ -516,21 +549,25 @@ export class Registro implements OnInit {
 
       if (!id || !tipo || cantidad <= 0) continue;
 
-      const disponible = tipo === 'medicamento'
-        ? (this.medicamentos.find(m => m.id === id)?.cantidad ?? 0)
-        : (this.materiales.find(m => m.id === id)?.cantidad ?? 0);
+      // Usar el cálculo REAL que considera otros insumos del mismo formulario
+      const disponible = this.calcularDisponibleReal(id, tipo);
+      const nombre = ctrl.get('nombre')?.value || 'Insumo';
 
       if (cantidad > disponible) {
-        const nombre = ctrl.get('nombre')?.value || 'Insumo';
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Inventario insuficiente',
-          detail: `${nombre}: solicitado ${cantidad}, disponible ${disponible}`,
-          life: 5000
-        });
-        return false;
+        errores.push(`${nombre}: solicitado ${cantidad}, disponible ${disponible}`);
       }
     }
+
+    if (errores.length > 0) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Inventario insuficiente',
+        detail: errores.join(' | '),
+        life: 5000
+      });
+      return false;
+    }
+
     return true;
   }
 
@@ -546,30 +583,41 @@ export class Registro implements OnInit {
 
       if (!id || !tipo || cantidad <= 0) continue;
 
+      // Obtener la cantidad actual REAL del servidor (no de cache)
       const disponible = tipo === 'medicamento'
         ? (this.medicamentos.find(m => m.id === id)?.cantidad ?? 0)
         : (this.materiales.find(m => m.id === id)?.cantidad ?? 0);
 
       const nuevaCantidad = disponible - cantidad;
 
-      // Actualizar en el backend
+      // Actualizar en el backend según el tipo
       if (tipo === 'medicamento') {
         updates.push(
           firstValueFrom(this.insumoService.updateInsumo(id, { cantidad: nuevaCantidad }))
         );
-        // Actualizar cache local
-        const med = this.medicamentos.find(m => m.id === id);
-        if (med) med.cantidad = nuevaCantidad;
       } else {
         updates.push(
           firstValueFrom(this.insumoService.updateTriage(id, { cantidad: nuevaCantidad }))
         );
-        // Actualizar cache local
-        const mat = this.materiales.find(m => m.id === id);
-        if (mat) mat.cantidad = nuevaCantidad;
       }
     }
 
+    // Esperar a que todas las actualizaciones terminen
     await Promise.all(updates);
+
+    // Limpiar cache y recargar datos
+    this.insumoService.clearCache();
+
+    // Recargar medicamentos
+    const medicamentosActualizados = await firstValueFrom(
+      this.insumoService.getInsumos()
+    );
+    this.medicamentos = medicamentosActualizados || [];
+
+    // Recargar materiales de triage
+    const materialesActualizados = await firstValueFrom(
+      this.insumoService.getMaterial_Triage()
+    );
+    this.materiales = materialesActualizados || [];
   }
 }

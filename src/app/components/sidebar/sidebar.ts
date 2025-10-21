@@ -12,9 +12,11 @@ import { Tema } from '../../services/tema';
 })
 export class Sidebar {
   isCollapsed = true;
-  inventarioOpen = false;
+  insumosOpen = false;
+  pacientesOpen = false;
+  doctoresOpen = false;
 
-  constructor(public temaServicio: Tema, private el: ElementRef) {}
+  constructor(public temaServicio: Tema, private el: ElementRef) { }
 
   get isDark() {
     return this.temaServicio.theme() === 'dark';
@@ -27,16 +29,41 @@ export class Sidebar {
   onMouseEnter() {
     this.isCollapsed = false;
   }
-
+  
   onMouseLeave() {
     this.isCollapsed = true;
-    this.inventarioOpen = false;
+    this.insumosOpen = false;
+    this.pacientesOpen = false;
+    this.doctoresOpen = false;
   }
 
-  toggleInventario() {
-    if (this.isCollapsed) {
-      this.isCollapsed = false;
+  toggleInsumos() {
+    if (this.isCollapsed) this.isCollapsed = false;
+    const next = !this.insumosOpen;
+    this.insumosOpen = next;
+    if (next) {
+      this.pacientesOpen = false;
+      this.doctoresOpen = false;
     }
-    this.inventarioOpen = !this.inventarioOpen;
+  }
+
+  togglePacientes() {
+    if (this.isCollapsed) this.isCollapsed = false;
+    const next = !this.pacientesOpen;
+    this.pacientesOpen = next;
+    if (next) {
+      this.insumosOpen = false;
+      this.doctoresOpen = false;
+    }
+  }
+
+  toggleDoctores() {
+    if (this.isCollapsed) this.isCollapsed = false;
+    const next = !this.doctoresOpen;
+    this.doctoresOpen = next;
+    if (next) {
+      this.insumosOpen = false;
+      this.pacientesOpen = false;
+    }
   }
 }
